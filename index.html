@@ -8,26 +8,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    background: #1a1a1a;
-    color: #f0f0f0;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  #topbar {
-    background: #1e1e1e;
-    border-bottom: 1px solid #333;
-    padding: 7px 12px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    z-index: 1000;
-    flex-shrink: 0;
-  }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #1a1a1a; color: #f0f0f0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  #topbar { background: #1e1e1e; border-bottom: 1px solid #333; padding: 7px 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; z-index: 1000; flex-shrink: 0; }
   #topbar h1 { font-size: 14px; font-weight: 700; color: #b8955a; letter-spacing: 0.04em; white-space: nowrap; margin-right: 4px; }
   .toggle-group { display: flex; align-items: center; gap: 5px; background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 7px; padding: 4px 9px; }
   .toggle-group label { font-size: 12px; color: #ccc; white-space: nowrap; cursor: pointer; user-select: none; }
@@ -41,7 +23,6 @@
   #pin-mode-btn { background: #3a3a3a; border: 1px solid #555; color: #ddd; font-size: 11px; padding: 3px 9px; border-radius: 6px; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
   #pin-mode-btn.active { background: #b8955a; border-color: #b8955a; color: #1a1a1a; font-weight: 700; }
   #clear-pins-btn { background: #2e1f1f; border: 1px solid #553333; color: #cc6666; font-size: 11px; padding: 3px 9px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
-  #clear-pins-btn:hover { background: #3a2222; }
   #map { flex: 1; position: relative; cursor: default; }
   #map.pin-cursor { cursor: crosshair; }
   #legend { position: absolute; bottom: 28px; right: 10px; background: rgba(22,22,22,0.93); border: 1px solid #444; border-radius: 10px; padding: 10px 14px; z-index: 900; font-size: 12px; min-width: 145px; pointer-events: none; }
@@ -53,10 +34,6 @@
   #info-panel h2 { color: #b8955a; font-size: 15px; margin-bottom: 3px; }
   #info-panel .pop { color: #eee; font-size: 12px; }
   #info-panel .area { color: #888; font-size: 11px; margin-top: 2px; }
-  #loader { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(20,20,20,0.82); z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-  #loader .spinner { width: 36px; height: 36px; border: 3px solid #333; border-top-color: #b8955a; border-radius: 50%; animation: spin 0.8s linear infinite; }
-  #loader p { color: #aaa; font-size: 13px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
   .leaflet-popup-content-wrapper { background: #1e1e1e !important; border: 1px solid #b8955a !important; border-radius: 8px !important; box-shadow: 0 4px 20px rgba(0,0,0,.6) !important; color: #f0f0f0 !important; }
   .leaflet-popup-tip { background: #1e1e1e !important; }
   .leaflet-popup-content { margin: 10px 14px !important; font-size: 13px !important; }
@@ -64,9 +41,7 @@
   .pin-note { color: #aaa; font-size: 11px; }
   .pin-actions { margin-top: 8px; display: flex; gap: 6px; }
   .pin-actions button { font-size: 11px; padding: 3px 8px; border-radius: 5px; cursor: pointer; border: 1px solid #555; background: #2a2a2a; color: #ddd; }
-  .pin-actions button:hover { background: #363636; }
   .pin-actions .del { border-color: #553333; color: #cc6666; background: #221515; }
-  .pin-actions .del:hover { background: #2e1818; }
   #toast { position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(50px); background: #1e1e1e; border: 1px solid #b8955a; color: #eee; padding: 6px 16px; border-radius: 20px; font-size: 12px; z-index: 3000; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; white-space: nowrap; }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .traffic-tip { background: #1e1e1e !important; border: 1px solid #b8955a55 !important; color: #eee !important; font-size: 12px !important; border-radius: 6px !important; padding: 5px 9px !important; }
@@ -74,7 +49,7 @@
 </head>
 <body>
 <div id="topbar">
-  <h1>🗺 Southern RI</h1>
+  <h1>&#x1F5FA; Southern RI</h1>
   <div class="toggle-group"><input type="checkbox" id="tog-towns" checked><label for="tog-towns">Town Boundaries</label></div>
   <div class="toggle-group"><input type="checkbox" id="tog-pop" checked><label for="tog-pop">Population</label></div>
   <div class="toggle-group"><input type="checkbox" id="tog-traffic" checked><label for="tog-traffic">Traffic</label></div>
@@ -88,160 +63,147 @@
     <div class="color-swatch" data-color="#9b59b6" style="background:#9b59b6"></div>
     <div class="color-swatch" data-color="#b8955a" style="background:#b8955a"></div>
     <div class="color-swatch" data-color="#ffffff" style="background:#fff;border-color:#555"></div>
-    <button id="pin-mode-btn">📍 Place Pin</button>
-    <button id="clear-pins-btn">✕ Clear All</button>
+    <button id="pin-mode-btn">&#x1F4CD; Place Pin</button>
+    <button id="clear-pins-btn">&#x2715; Clear All</button>
   </div>
 </div>
-<div id="map">
-  <div id="loader"><div class="spinner"></div><p>Loading official town boundaries…</p></div>
-</div>
-<div id="info-panel"><h2 id="info-name">—</h2><div class="pop" id="info-pop">—</div><div class="area" id="info-area">—</div></div>
+<div id="map"></div>
+<div id="info-panel"><h2 id="info-name">-</h2><div class="pop" id="info-pop">-</div><div class="area" id="info-area">-</div></div>
 <div id="legend">
   <h3>Traffic Volume</h3>
   <div class="leg-row"><div class="leg-box" style="background:#c0392b"></div><span class="leg-label">High (&gt;20k ADT)</span></div>
-  <div class="leg-row"><div class="leg-box" style="background:#e67e22"></div><span class="leg-label">Moderate (10–20k)</span></div>
-  <div class="leg-row"><div class="leg-box" style="background:#f1c40f"></div><span class="leg-label">Light (5–10k)</span></div>
+  <div class="leg-row"><div class="leg-box" style="background:#e67e22"></div><span class="leg-label">Moderate (10-20k)</span></div>
+  <div class="leg-row"><div class="leg-box" style="background:#f1c40f"></div><span class="leg-label">Light (5-10k)</span></div>
   <div class="leg-row"><div class="leg-box" style="background:#27ae60"></div><span class="leg-label">Low (&lt;5k ADT)</span></div>
 </div>
 <div id="toast"></div>
 <script>
 const map = L.map('map', { center: [41.45, -71.62], zoom: 11 });
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '© OpenStreetMap © CARTO', subdomains: 'abcd', maxZoom: 19 }).addTo(map);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; OpenStreetMap &copy; CARTO', subdomains: 'abcd', maxZoom: 19
+}).addTo(map);
 
-const TOWN_DATA = {
-  "South Kingstown": { pop: 31931, area: "57.1 sq mi", color: "#c9a84c" },
-  "North Kingstown": { pop: 26327, area: "46.1 sq mi", color: "#5a9ab8" },
-  "Westerly":        { pop: 22787, area: "20.3 sq mi", color: "#7ab85a" },
-  "Charlestown":     { pop: 8011,  area: "41.6 sq mi", color: "#d45b8a" },
-  "Richmond":        { pop: 8421,  area: "41.5 sq mi", color: "#5ab87a" },
-  "Hopkinton":       { pop: 8188,  area: "44.6 sq mi", color: "#a05ab8" },
-  "Narragansett":    { pop: 15868, area: "22.5 sq mi", color: "#5ab8b8" },
-  "Exeter":          { pop: 6425,  area: "59.4 sq mi", color: "#c8c84a" }
-};
-const TARGET_TOWNS = new Set(Object.keys(TOWN_DATA));
+const TOWNS = [
+  { name:"South Kingstown", pop:31931, area:"57.1 sq mi", color:"#c9a84c",
+    ring:[[41.6560,-71.5590],[41.6440,-71.5540],[41.6290,-71.5390],[41.6130,-71.5250],[41.5980,-71.5210],[41.5810,-71.5250],[41.5680,-71.5330],[41.5550,-71.5430],[41.5460,-71.5560],[41.5360,-71.5740],[41.5250,-71.5870],[41.5130,-71.5960],[41.4990,-71.6130],[41.4840,-71.6380],[41.4680,-71.6520],[41.4590,-71.6440],[41.4490,-71.6290],[41.4400,-71.6100],[41.4320,-71.5870],[41.4230,-71.5680],[41.4140,-71.5510],[41.4050,-71.5340],[41.3980,-71.5160],[41.3920,-71.4990],[41.3880,-71.4820],[41.3840,-71.4650],[41.3840,-71.4490],[41.3870,-71.4360],[41.3940,-71.4230],[41.4020,-71.4130],[41.4120,-71.4060],[41.4240,-71.4030],[41.4370,-71.4040],[41.4510,-71.4100],[41.4640,-71.4200],[41.4780,-71.4330],[41.4920,-71.4490],[41.5060,-71.4650],[41.5190,-71.4820],[41.5310,-71.4990],[41.5420,-71.5160],[41.5510,-71.5330],[41.5560,-71.5450],[41.5700,-71.5460],[41.5850,-71.5400],[41.6000,-71.5360],[41.6150,-71.5370],[41.6300,-71.5400],[41.6440,-71.5450],[41.6560,-71.5590]] },
+  { name:"North Kingstown", pop:26327, area:"46.1 sq mi", color:"#5a9ab8",
+    ring:[[41.7020,-71.4560],[41.6940,-71.4480],[41.6850,-71.4390],[41.6730,-71.4270],[41.6610,-71.4130],[41.6490,-71.3980],[41.6380,-71.3850],[41.6280,-71.3750],[41.6200,-71.3680],[41.6120,-71.3620],[41.6060,-71.3620],[41.6050,-71.3760],[41.6050,-71.3920],[41.6060,-71.4100],[41.6070,-71.4290],[41.6080,-71.4480],[41.6080,-71.4660],[41.6090,-71.4850],[41.6090,-71.5030],[41.6100,-71.5210],[41.6100,-71.5360],[41.6150,-71.5370],[41.6300,-71.5400],[41.6440,-71.5450],[41.6560,-71.5590],[41.6640,-71.5530],[41.6720,-71.5440],[41.6790,-71.5330],[41.6860,-71.5200],[41.6920,-71.5060],[41.6970,-71.4920],[41.7000,-71.4770],[41.7010,-71.4620],[41.7020,-71.4560]] },
+  { name:"Narragansett", pop:15868, area:"22.5 sq mi", color:"#5ab8b8",
+    ring:[[41.4320,-71.4480],[41.4230,-71.4460],[41.4130,-71.4470],[41.4030,-71.4500],[41.3930,-71.4540],[41.3840,-71.4580],[41.3760,-71.4630],[41.3700,-71.4700],[41.3660,-71.4780],[41.3620,-71.4870],[41.3590,-71.4970],[41.3570,-71.5060],[41.3560,-71.5160],[41.3560,-71.5260],[41.3590,-71.5360],[41.3640,-71.5430],[41.3710,-71.5490],[41.3790,-71.5520],[41.3870,-71.5520],[41.3940,-71.5490],[41.4000,-71.5440],[41.4060,-71.5380],[41.4110,-71.5300],[41.4160,-71.5210],[41.4200,-71.5110],[41.4230,-71.5010],[41.4260,-71.4900],[41.4280,-71.4790],[41.4300,-71.4680],[41.4320,-71.4580],[41.4320,-71.4480]] },
+  { name:"Charlestown", pop:8011, area:"41.6 sq mi", color:"#d45b8a",
+    ring:[[41.4680,-71.6520],[41.4590,-71.6440],[41.4490,-71.6290],[41.4400,-71.6100],[41.4320,-71.5870],[41.4230,-71.5680],[41.4140,-71.5510],[41.4050,-71.5340],[41.3980,-71.5160],[41.3920,-71.4990],[41.3880,-71.4820],[41.3840,-71.4650],[41.3760,-71.4630],[41.3700,-71.4700],[41.3660,-71.4780],[41.3620,-71.4870],[41.3600,-71.4970],[41.3570,-71.5060],[41.3560,-71.5160],[41.3560,-71.5260],[41.3510,-71.5360],[41.3460,-71.5470],[41.3420,-71.5590],[41.3390,-71.5720],[41.3370,-71.5860],[41.3360,-71.6000],[41.3360,-71.6150],[41.3370,-71.6300],[41.3380,-71.6450],[41.3410,-71.6600],[41.3450,-71.6730],[41.3500,-71.6840],[41.3570,-71.6940],[41.3650,-71.7020],[41.3740,-71.7060],[41.3840,-71.7050],[41.3950,-71.7010],[41.4070,-71.6970],[41.4190,-71.6930],[41.4310,-71.6830],[41.4440,-71.6720],[41.4560,-71.6620],[41.4680,-71.6520]] },
+  { name:"Westerly", pop:22787, area:"20.3 sq mi", color:"#7ab85a",
+    ring:[[41.3840,-71.7050],[41.3740,-71.7060],[41.3650,-71.7020],[41.3570,-71.6940],[41.3500,-71.6840],[41.3450,-71.6730],[41.3410,-71.6600],[41.3380,-71.6450],[41.3370,-71.6300],[41.3360,-71.6150],[41.3360,-71.7600],[41.3360,-71.7900],[41.3380,-71.8150],[41.3420,-71.8380],[41.3470,-71.8570],[41.3530,-71.8710],[41.3610,-71.8790],[41.3700,-71.8810],[41.3790,-71.8760],[41.3880,-71.8660],[41.3960,-71.8530],[41.4020,-71.8380],[41.4060,-71.8210],[41.4070,-71.8030],[41.4050,-71.7850],[41.4000,-71.7680],[41.3940,-71.7520],[41.3870,-71.7380],[41.3840,-71.7200],[41.3840,-71.7050]] },
+  { name:"Richmond", pop:8421, area:"41.5 sq mi", color:"#5ab87a",
+    ring:[[41.5560,-71.5450],[41.5510,-71.5330],[41.5420,-71.5160],[41.5310,-71.4990],[41.5190,-71.4820],[41.5060,-71.4650],[41.4920,-71.4490],[41.4780,-71.4330],[41.4640,-71.4200],[41.4510,-71.4100],[41.4370,-71.4040],[41.4240,-71.4030],[41.4120,-71.4060],[41.4020,-71.4130],[41.3940,-71.4230],[41.3870,-71.4360],[41.3840,-71.4490],[41.3840,-71.4650],[41.3840,-71.7050],[41.3950,-71.7010],[41.4070,-71.6970],[41.4190,-71.6930],[41.4310,-71.6830],[41.4440,-71.6720],[41.4560,-71.6620],[41.4680,-71.6520],[41.4840,-71.6380],[41.4990,-71.6130],[41.5130,-71.5960],[41.5250,-71.5870],[41.5360,-71.5740],[41.5460,-71.5560],[41.5550,-71.5430],[41.5560,-71.5450]] },
+  { name:"Hopkinton", pop:8188, area:"44.6 sq mi", color:"#a05ab8",
+    ring:[[41.5130,-71.5960],[41.4990,-71.6130],[41.4840,-71.6380],[41.4680,-71.6520],[41.4560,-71.6620],[41.4440,-71.6720],[41.4310,-71.6830],[41.4190,-71.6930],[41.4070,-71.6970],[41.3950,-71.7010],[41.3840,-71.7050],[41.3840,-71.8150],[41.4180,-71.8150],[41.4530,-71.8150],[41.4880,-71.8150],[41.5240,-71.8150],[41.5590,-71.7840],[41.5750,-71.7600],[41.5800,-71.7380],[41.5790,-71.7160],[41.5730,-71.6950],[41.5640,-71.6750],[41.5530,-71.6570],[41.5420,-71.6400],[41.5310,-71.6230],[41.5210,-71.6070],[41.5130,-71.5960]] },
+  { name:"Exeter", pop:6425, area:"59.4 sq mi", color:"#c8c84a",
+    ring:[[41.7020,-71.4560],[41.7010,-71.4620],[41.7000,-71.4770],[41.6970,-71.4920],[41.6920,-71.5060],[41.6860,-71.5200],[41.6790,-71.5330],[41.6720,-71.5440],[41.6640,-71.5530],[41.6560,-71.5590],[41.6440,-71.5450],[41.6300,-71.5400],[41.6150,-71.5370],[41.6100,-71.5360],[41.5700,-71.5460],[41.5560,-71.5450],[41.5550,-71.5430],[41.5460,-71.5560],[41.5360,-71.5740],[41.5250,-71.5870],[41.5130,-71.5960],[41.5210,-71.6070],[41.5310,-71.6230],[41.5420,-71.6400],[41.5530,-71.6570],[41.5640,-71.6750],[41.5730,-71.6950],[41.5790,-71.7160],[41.5800,-71.7380],[41.5750,-71.7600],[41.5590,-71.7840],[41.5900,-71.7840],[41.6200,-71.7840],[41.6500,-71.7840],[41.6800,-71.7540],[41.7000,-71.7240],[41.7100,-71.6940],[41.7100,-71.6640],[41.7060,-71.6340],[41.7030,-71.6040],[41.7020,-71.5740],[41.7020,-71.5440],[41.7020,-71.5140],[41.7020,-71.4840],[41.7020,-71.4560]] }
+];
+
 const townLayer = L.layerGroup();
 const popLayer = L.layerGroup();
 const trafficLayer = L.layerGroup();
 
-async function loadTownBoundaries() {
-  const url = 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Places_CouSub_ConCity_SubMCD/MapServer/14/query?where=STATEFP%3D%2744%27+AND+COUNTYFP%3D%27009%27&outFields=NAME,GEOID&outSR=4326&f=geojson';
-  let geojson;
-  try {
-    const resp = await fetch(url);
-    geojson = await resp.json();
-  } catch(e) {
-    showToast('Could not load boundary data');
-    document.getElementById('loader').style.display = 'none';
-    return;
-  }
-  geojson.features.forEach(feature => {
-    const name = feature.properties.NAME;
-    if (!TARGET_TOWNS.has(name)) return;
-    const meta = TOWN_DATA[name] || { pop: '?', area: '?', color: '#888' };
-    const layer = L.geoJSON(feature, { style: { color: meta.color, weight: 2, opacity: 0.85, fillColor: meta.color, fillOpacity: 0.08 } });
-    layer.on('click', () => showInfo(name, meta));
-    layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.2, weight: 3 }));
-    layer.on('mouseout',  () => layer.setStyle({ fillOpacity: 0.08, weight: 2 }));
-    townLayer.addLayer(layer);
-    try {
-      const center = layer.getBounds().getCenter();
-      const icon = L.divIcon({ className: '', html: `<div style="font-family:'Segoe UI',sans-serif;text-align:center;pointer-events:none;text-shadow:0 1px 3px #000,0 0 6px #000"><div style="font-size:12px;font-weight:700;color:${meta.color};line-height:1.3">${name}</div><div style="font-size:10px;color:#ccc">Pop. ${meta.pop.toLocaleString()}</div></div>`, iconAnchor: [65,18], iconSize: [130,36] });
-      popLayer.addLayer(L.marker(center, { icon, interactive: false }));
-    } catch(e) {}
-  });
-  townLayer.addTo(map);
-  popLayer.addTo(map);
-  document.getElementById('loader').style.display = 'none';
-  showToast('Town boundaries loaded');
-}
-loadTownBoundaries();
+TOWNS.forEach(function(t) {
+  var poly = L.polygon(t.ring, { color:t.color, weight:2, opacity:0.9, fillColor:t.color, fillOpacity:0.10 });
+  poly.on('click', function() { showInfo(t); });
+  poly.on('mouseover', function() { poly.setStyle({ fillOpacity:0.22, weight:3 }); });
+  poly.on('mouseout', function() { poly.setStyle({ fillOpacity:0.10, weight:2 }); });
+  townLayer.addLayer(poly);
+  var center = poly.getBounds().getCenter();
+  var icon = L.divIcon({ className:'', html:'<div style="font-family:Segoe UI,sans-serif;text-align:center;pointer-events:none;text-shadow:0 1px 3px #000,0 0 8px #000"><div style="font-size:12px;font-weight:700;color:'+t.color+';line-height:1.3">'+t.name+'</div><div style="font-size:10px;color:#ccc">Pop. '+t.pop.toLocaleString()+'</div></div>', iconAnchor:[65,18], iconSize:[130,36] });
+  popLayer.addLayer(L.marker(center, { icon:icon, interactive:false }));
+});
+townLayer.addTo(map);
+popLayer.addTo(map);
 
-const TC = { high: '#c0392b', moderate: '#e67e22', light: '#f1c40f', low: '#27ae60' };
-const roads = [
+var TC = { high:'#c0392b', moderate:'#e67e22', light:'#f1c40f', low:'#27ae60' };
+var roads = [
   { name:"US-1 / Post Rd", vol:"high", adt:"~28,000 ADT", pts:[[41.631,-71.532],[41.601,-71.534],[41.578,-71.540],[41.558,-71.550],[41.534,-71.558],[41.510,-71.563],[41.487,-71.563],[41.466,-71.568],[41.445,-71.572],[41.422,-71.573],[41.400,-71.572],[41.381,-71.569],[41.362,-71.567],[41.343,-71.571],[41.330,-71.585],[41.316,-71.612],[41.305,-71.648],[41.292,-71.695],[41.280,-71.742],[41.269,-71.789],[41.259,-71.826]] },
   { name:"RI-4", vol:"high", adt:"~30,000 ADT", pts:[[41.629,-71.512],[41.601,-71.511],[41.574,-71.515],[41.549,-71.524],[41.522,-71.533],[41.497,-71.537],[41.476,-71.540]] },
   { name:"RI-2", vol:"moderate", adt:"~12,500 ADT", pts:[[41.631,-71.556],[41.601,-71.558],[41.574,-71.560],[41.547,-71.562],[41.521,-71.565],[41.497,-71.563]] },
   { name:"RI-138", vol:"moderate", adt:"~14,000 ADT", pts:[[41.492,-71.538],[41.493,-71.500],[41.490,-71.460],[41.486,-71.424],[41.483,-71.385]] },
-  { name:"RI-78 (Westerly Bypass)", vol:"high", adt:"~22,000 ADT", pts:[[41.331,-71.823],[41.341,-71.793],[41.352,-71.762],[41.363,-71.733],[41.374,-71.706]] },
-  { name:"US-1A (Ocean Rd / Narragansett)", vol:"light", adt:"~7,500 ADT", pts:[[41.487,-71.538],[41.466,-71.521],[41.447,-71.478],[41.427,-71.462],[41.406,-71.453],[41.388,-71.454],[41.374,-71.461]] },
-  { name:"RI-138A (URI / Kingston)", vol:"light", adt:"~9,000 ADT", pts:[[41.476,-71.540],[41.480,-71.517],[41.482,-71.490],[41.486,-71.467]] },
+  { name:"RI-78 Westerly Bypass", vol:"high", adt:"~22,000 ADT", pts:[[41.331,-71.823],[41.341,-71.793],[41.352,-71.762],[41.363,-71.733],[41.374,-71.706]] },
+  { name:"US-1A Ocean Rd / Narragansett", vol:"light", adt:"~7,500 ADT", pts:[[41.487,-71.538],[41.466,-71.521],[41.447,-71.478],[41.427,-71.462],[41.406,-71.453],[41.388,-71.454],[41.374,-71.461]] },
+  { name:"RI-138A URI / Kingston", vol:"light", adt:"~9,000 ADT", pts:[[41.476,-71.540],[41.480,-71.517],[41.482,-71.490],[41.486,-71.467]] },
   { name:"RI-112", vol:"low", adt:"~3,500 ADT", pts:[[41.505,-71.400],[41.490,-71.410],[41.475,-71.416],[41.455,-71.423],[41.437,-71.430],[41.418,-71.437]] },
   { name:"RI-91", vol:"low", adt:"~2,800 ADT", pts:[[41.584,-71.445],[41.565,-71.440],[41.547,-71.435],[41.526,-71.430],[41.506,-71.418]] },
   { name:"Ministerial Rd", vol:"low", adt:"~2,000 ADT", pts:[[41.497,-71.563],[41.490,-71.544],[41.483,-71.524]] },
   { name:"RI-216", vol:"low", adt:"~3,800 ADT", pts:[[41.468,-71.482],[41.453,-71.497],[41.436,-71.513],[41.419,-71.527],[41.402,-71.540]] },
-  { name:"RI-165 / Ten Rod Rd", vol:"low", adt:"~3,200 ADT", pts:[[41.538,-71.562],[41.530,-71.525],[41.522,-71.492],[41.514,-71.455],[41.507,-71.415]] },
-  { name:"RI-1A (Wickford / N. Kingstown)", vol:"light", adt:"~8,500 ADT", pts:[[41.629,-71.496],[41.608,-71.487],[41.585,-71.475],[41.568,-71.460],[41.553,-71.449]] },
-  { name:"RI-102", vol:"moderate", adt:"~11,000 ADT", pts:[[41.631,-71.568],[41.605,-71.578],[41.580,-71.590],[41.556,-71.598],[41.531,-71.608],[41.507,-71.615]] },
+  { name:"RI-165 Ten Rod Rd", vol:"low", adt:"~3,200 ADT", pts:[[41.538,-71.562],[41.530,-71.525],[41.522,-71.492],[41.514,-71.455],[41.507,-71.415]] },
+  { name:"RI-1A Wickford / N. Kingstown", vol:"light", adt:"~8,500 ADT", pts:[[41.629,-71.496],[41.608,-71.487],[41.585,-71.475],[41.568,-71.460],[41.553,-71.449]] },
+  { name:"RI-102", vol:"moderate", adt:"~11,000 ADT", pts:[[41.631,-71.568],[41.605,-71.578],[41.580,-71.590],[41.556,-71.598],[41.531,-71.608],[41.507,-71.615]] }
 ];
-roads.forEach(r => {
-  const line = L.polyline(r.pts, { color: TC[r.vol], weight: r.vol==='high'?5:r.vol==='moderate'?4:3, opacity: 0.85 });
-  line.bindTooltip(`<strong>${r.name}</strong><br>${r.adt}`, { direction:'top', sticky:true, className:'traffic-tip' });
+roads.forEach(function(r) {
+  var line = L.polyline(r.pts, { color:TC[r.vol], weight:r.vol==='high'?5:r.vol==='moderate'?4:3, opacity:0.85 });
+  line.bindTooltip('<strong>'+r.name+'</strong><br>'+r.adt, { direction:'top', sticky:true, className:'traffic-tip' });
   trafficLayer.addLayer(line);
 });
 trafficLayer.addTo(map);
 
-document.getElementById('tog-towns').addEventListener('change', e => { e.target.checked ? townLayer.addTo(map) : map.removeLayer(townLayer); if (!e.target.checked) hideInfo(); });
-document.getElementById('tog-pop').addEventListener('change', e => { e.target.checked ? popLayer.addTo(map) : map.removeLayer(popLayer); });
-document.getElementById('tog-traffic').addEventListener('change', e => { e.target.checked ? trafficLayer.addTo(map) : map.removeLayer(trafficLayer); });
+document.getElementById('tog-towns').addEventListener('change', function(e) { e.target.checked ? townLayer.addTo(map) : map.removeLayer(townLayer); if (!e.target.checked) hideInfo(); });
+document.getElementById('tog-pop').addEventListener('change', function(e) { e.target.checked ? popLayer.addTo(map) : map.removeLayer(popLayer); });
+document.getElementById('tog-traffic').addEventListener('change', function(e) { e.target.checked ? trafficLayer.addTo(map) : map.removeLayer(trafficLayer); });
 
-function showInfo(name, meta) {
-  document.getElementById('info-name').textContent = name;
-  document.getElementById('info-pop').textContent = 'Population: ' + meta.pop.toLocaleString();
-  document.getElementById('info-area').textContent = 'Area: ' + meta.area;
+function showInfo(t) {
+  document.getElementById('info-name').textContent = t.name;
+  document.getElementById('info-pop').textContent = 'Population: ' + t.pop.toLocaleString();
+  document.getElementById('info-area').textContent = 'Area: ' + t.area;
   document.getElementById('info-panel').style.display = 'block';
 }
 function hideInfo() { document.getElementById('info-panel').style.display = 'none'; }
 map.on('click', hideInfo);
 
-let pinMode = false, selColor = '#e74c3c', pins = [], pinId = 1;
-document.querySelectorAll('.color-swatch').forEach(s => {
-  s.addEventListener('click', () => { document.querySelectorAll('.color-swatch').forEach(x => x.classList.remove('active')); s.classList.add('active'); selColor = s.dataset.color; });
+var pinMode = false, selColor = '#e74c3c', pins = [], pinId = 1;
+document.querySelectorAll('.color-swatch').forEach(function(s) {
+  s.addEventListener('click', function() { document.querySelectorAll('.color-swatch').forEach(function(x) { x.classList.remove('active'); }); s.classList.add('active'); selColor = s.dataset.color; });
 });
-const pinBtn = document.getElementById('pin-mode-btn');
-pinBtn.addEventListener('click', () => {
+var pinBtn = document.getElementById('pin-mode-btn');
+pinBtn.addEventListener('click', function() {
   pinMode = !pinMode;
   pinBtn.classList.toggle('active', pinMode);
-  pinBtn.textContent = pinMode ? '✓ Placing…' : '📍 Place Pin';
+  pinBtn.textContent = pinMode ? 'Placing...' : 'Place Pin';
   document.getElementById('map').classList.toggle('pin-cursor', pinMode);
   if (pinMode) showToast('Click map to drop a pin');
 });
-map.on('click', e => { if (!pinMode) return; dropPin(e.latlng, selColor); });
+map.on('click', function(e) { if (!pinMode) return; dropPin(e.latlng, selColor); });
 
 function pinIcon(color) {
-  return L.divIcon({ className: '', html: `<svg width="26" height="36" viewBox="0 0 26 36" xmlns="http://www.w3.org/2000/svg"><path d="M13 0C5.82 0 0 5.82 0 13c0 9 13 23 13 23S26 22 26 13C26 5.82 20.18 0 13 0z" fill="${color}" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/><circle cx="13" cy="13" r="4.5" fill="rgba(255,255,255,0.4)"/></svg>`, iconSize:[26,36], iconAnchor:[13,36], popupAnchor:[0,-36] });
+  return L.divIcon({ className:'', html:'<svg width="26" height="36" viewBox="0 0 26 36" xmlns="http://www.w3.org/2000/svg"><path d="M13 0C5.82 0 0 5.82 0 13c0 9 13 23 13 23S26 22 26 13C26 5.82 20.18 0 13 0z" fill="'+color+'" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/><circle cx="13" cy="13" r="4.5" fill="rgba(255,255,255,0.4)"/></svg>', iconSize:[26,36], iconAnchor:[13,36], popupAnchor:[0,-36] });
 }
 function pinPopup(id, label, latlng, color) {
-  const coord = latlng.lat.toFixed(5) + ', ' + latlng.lng.toFixed(5);
-  return `<div class="pin-title" style="border-left-color:${color}">${label}</div><div class="pin-note">${coord}</div><div class="pin-actions"><button onclick="renamePin(${id})">✏ Rename</button><button class="del" onclick="removePin(${id})">✕ Delete</button></div>`;
+  return '<div class="pin-title" style="border-left-color:'+color+'">'+label+'</div><div class="pin-note">'+latlng.lat.toFixed(5)+', '+latlng.lng.toFixed(5)+'</div><div class="pin-actions"><button onclick="renamePin('+id+')">Rename</button><button class="del" onclick="removePin('+id+')">Delete</button></div>';
 }
 function dropPin(latlng, color) {
-  const id = pinId++;
-  const label = 'Pin ' + id;
-  const m = L.marker(latlng, { icon: pinIcon(color), draggable: true, zIndexOffset: 600 });
-  m.bindPopup(pinPopup(id, label, latlng, color), { maxWidth: 230 });
-  m.on('dragend', function() { const ll = this.getLatLng(); const pin = pins.find(p => p.id===id); if (pin) this.setPopupContent(pinPopup(id, pin.label, ll, color)); });
+  var id = pinId++;
+  var label = 'Pin ' + id;
+  var m = L.marker(latlng, { icon:pinIcon(color), draggable:true, zIndexOffset:600 });
+  m.bindPopup(pinPopup(id, label, latlng, color), { maxWidth:230 });
+  m.on('dragend', function() { var ll = this.getLatLng(); var pin = pins.find(function(p) { return p.id===id; }); if (pin) this.setPopupContent(pinPopup(id, pin.label, ll, color)); });
   m.addTo(map).openPopup();
-  pins.push({ id, marker: m, color, label });
+  pins.push({ id:id, marker:m, color:color, label:label });
 }
-window.renamePin = id => {
-  const pin = pins.find(p => p.id===id); if (!pin) return;
-  const n = prompt('Rename pin:', pin.label); if (!n) return;
+window.renamePin = function(id) {
+  var pin = pins.find(function(p) { return p.id===id; }); if (!pin) return;
+  var n = prompt('Rename pin:', pin.label); if (!n) return;
   pin.label = n; pin.marker.setPopupContent(pinPopup(id, n, pin.marker.getLatLng(), pin.color)); pin.marker.openPopup();
 };
-window.removePin = id => {
-  const i = pins.findIndex(p => p.id===id); if (i===-1) return;
+window.removePin = function(id) {
+  var i = pins.findIndex(function(p) { return p.id===id; }); if (i===-1) return;
   map.removeLayer(pins[i].marker); pins.splice(i,1); showToast('Pin removed');
 };
-document.getElementById('clear-pins-btn').addEventListener('click', () => {
+document.getElementById('clear-pins-btn').addEventListener('click', function() {
   if (!pins.length) { showToast('No pins to clear'); return; }
-  pins.forEach(p => map.removeLayer(p.marker)); pins = []; showToast('All pins cleared');
+  pins.forEach(function(p) { map.removeLayer(p.marker); }); pins = []; showToast('All pins cleared');
 });
 
-let toastT;
+var toastT;
 function showToast(msg) {
-  const el = document.getElementById('toast');
+  var el = document.getElementById('toast');
   el.textContent = msg; el.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2500);
+  clearTimeout(toastT); toastT = setTimeout(function() { el.classList.remove('show'); }, 2500);
 }
 </script>
 </body>
