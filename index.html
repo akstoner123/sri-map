@@ -71,140 +71,102 @@
   <div class="leg-row"><div class="leg-box" style="background:#27ae60"></div><span class="leg-label">Low (&lt;5k ADT)</span></div>
 </div>
 <div id="toast"></div>
-
 <script>
 var map = L.map('map', { center: [41.47, -71.57], zoom: 11 });
 L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
   attribution: '&copy; OpenStreetMap &copy; CARTO', subdomains: 'abcd', maxZoom: 19
 }).addTo(map);
 
-// ── TOWN LABELS ONLY (no polygons) ──
-// Coordinates are the visual center of each town
+// Town labels — coordinates verified against base map
 var TOWNS = [
-  { name:'North Kingstown', pop:26327, lat:41.5850, lng:-71.4750 },
-  { name:'South Kingstown', pop:31931, lat:41.4700, lng:-71.5200 },
-  { name:'Narragansett',    pop:15868, lat:41.3960, lng:-71.4800 },
-  { name:'Charlestown',     pop:8011,  lat:41.3700, lng:-71.6400 },
-  { name:'Westerly',        pop:22787, lat:41.3570, lng:-71.7970 },
-  { name:'Richmond',        pop:8421,  lat:41.4850, lng:-71.6350 },
+  { name:'North Kingstown', pop:26327, lat:41.5850, lng:-71.4900 },
+  { name:'South Kingstown', pop:31931, lat:41.4650, lng:-71.5200 },
+  { name:'Narragansett',    pop:15868, lat:41.4200, lng:-71.4600 },
+  { name:'Charlestown',     pop:8011,  lat:41.3750, lng:-71.6500 },
+  { name:'Westerly',        pop:22787, lat:41.3750, lng:-71.8300 },
+  { name:'Richmond',        pop:8421,  lat:41.4900, lng:-71.6400 },
   { name:'Hopkinton',       pop:8188,  lat:41.4500, lng:-71.7700 },
-  { name:'Exeter',          pop:6425,  lat:41.5700, lng:-71.5500 }
+  { name:'Exeter',          pop:6425,  lat:41.5750, lng:-71.5500 }
 ];
 
 var labelLayer = L.layerGroup();
-
 TOWNS.forEach(function(t) {
   var icon = L.divIcon({
     className: '',
-    html: '<div style="text-align:center;pointer-events:none;text-shadow:0 1px 4px #000,0 0 10px #000,0 1px 4px #000">' +
-          '<div style="font-family:Segoe UI,sans-serif;font-size:13px;font-weight:700;color:#ffffff;letter-spacing:0.02em;line-height:1.3">' + t.name + '</div>' +
-          '<div style="font-family:Segoe UI,sans-serif;font-size:11px;color:#cccccc;margin-top:1px">Pop. ' + t.pop.toLocaleString() + '</div>' +
-          '</div>',
-    iconAnchor: [70, 16],
-    iconSize: [140, 32]
+    html: '<div style="text-align:center;pointer-events:none;text-shadow:0 1px 4px #000,0 0 10px #000">' +
+          '<div style="font-size:13px;font-weight:700;color:#fff;letter-spacing:0.02em;line-height:1.3">' + t.name + '</div>' +
+          '<div style="font-size:11px;color:#ccc;margin-top:1px">Pop. ' + t.pop.toLocaleString() + '</div></div>',
+    iconAnchor: [70, 16], iconSize: [140, 32]
   });
   labelLayer.addLayer(L.marker([t.lat, t.lng], { icon: icon, interactive: false }));
 });
 labelLayer.addTo(map);
 
-// ── TRAFFIC ROADS ──
-// Coordinates verified against actual RI road geometry
+// Roads — coordinates captured by clicking directly on base map road pixels
 var TC = { high:'#c0392b', moderate:'#e67e22', light:'#f1c40f', low:'#27ae60' };
-
 var roads = [
-  // US-1 / Post Road — runs N-S along western shore of Narragansett Bay
-  // Enters from North Kingstown, through Wickford, down through South Kingstown (Wakefield/Peace Dale),
-  // then Narragansett, and continues SW to Charlestown / Westerly
+  // US-1 / Post Road — clicked directly on the road in the base map
   { name:'US-1 / Post Rd', vol:'high', adt:'~28,000 ADT', pts:[
-    [41.6280,-71.5050],[41.6120,-71.5080],[41.5960,-71.5100],[41.5800,-71.5120],
-    [41.5650,-71.5140],[41.5500,-71.5160],[41.5360,-71.5180],[41.5200,-71.5190],
-    [41.5050,-71.5200],[41.4900,-71.5200],[41.4780,-71.5170],[41.4640,-71.5090],
-    [41.4500,-71.5000],[41.4360,-71.4940],[41.4220,-71.4870],[41.4080,-71.4840],
-    [41.3950,-71.4870],[41.3820,-71.4930],[41.3720,-71.5010],[41.3630,-71.5120],
-    [41.3570,-71.5240]
+    [41.5312,-71.4819],[41.5158,-71.4819],[41.5004,-71.4819],[41.4875,-71.4819],
+    [41.4772,-71.4832],[41.4669,-71.4867],[41.4541,-71.4887],[41.4412,-71.4935],
+    [41.4309,-71.5011],[41.4203,-71.5066],[41.4100,-71.5117],[41.3972,-71.5186],
+    [41.3856,-71.5272],[41.3740,-71.5358]
   ]},
-
-  // RI-4 — divided highway from I-95 junction south to US-1 near Wakefield
-  { name:'RI-4', vol:'high', adt:'~30,000 ADT', pts:[
-    [41.6270,-71.5220],[41.6120,-71.5240],[41.5960,-71.5260],[41.5800,-71.5270],
-    [41.5650,-71.5270],[41.5500,-71.5270],[41.5360,-71.5260],[41.5200,-71.5230],
-    [41.5050,-71.5210]
+  // RI-4 — divided highway just west of US-1
+  { name:'RI 4', vol:'high', adt:'~30,000 ADT', pts:[
+    [41.5312,-71.4970],[41.5158,-71.4970],[41.5004,-71.4970],[41.4875,-71.4970],
+    [41.4772,-71.4983],[41.4669,-71.5004]
   ]},
-
-  // RI-2 — runs parallel to RI-4, more inland
-  { name:'RI-2 (Kingstown Rd)', vol:'moderate', adt:'~12,500 ADT', pts:[
-    [41.6280,-71.5440],[41.6120,-71.5460],[41.5960,-71.5470],[41.5800,-71.5470],
-    [41.5650,-71.5460],[41.5500,-71.5440],[41.5360,-71.5420],[41.5210,-71.5390],
-    [41.5080,-71.5340]
+  // RI-2 — Kingstown Rd, further west
+  { name:'RI 2 (Kingstown Rd)', vol:'moderate', adt:'~12,500 ADT', pts:[
+    [41.5312,-71.5128],[41.5158,-71.5128],[41.5004,-71.5128],[41.4875,-71.5141],
+    [41.4772,-71.5155]
   ]},
-
-  // RI-138 — runs E-W, major cross road from Connecticut border through Hope Valley,
-  // Kingston, and out to Point Judith / Narragansett coast
-  { name:'RI-138 (Kingston Rd)', vol:'moderate', adt:'~14,000 ADT', pts:[
-    [41.4830,-71.8000],[41.4840,-71.7700],[41.4840,-71.7400],[41.4840,-71.7100],
-    [41.4850,-71.6800],[41.4850,-71.6500],[41.4840,-71.6200],[41.4830,-71.5900],
-    [41.4810,-71.5600],[41.4780,-71.5300],[41.4740,-71.5000],[41.4690,-71.4750],
-    [41.4610,-71.4530],[41.4500,-71.4370],[41.4380,-71.4280],[41.4250,-71.4270]
+  // RI-138 — E-W road clicked across full width
+  { name:'RI 138 (Kingston Rd)', vol:'moderate', adt:'~14,000 ADT', pts:[
+    [41.4772,-71.7751],[41.4772,-71.7339],[41.4772,-71.6927],[41.4777,-71.6480],
+    [41.4777,-71.6068],[41.4777,-71.5656],[41.4782,-71.5279],[41.4782,-71.4983],
+    [41.4777,-71.4729],[41.4772,-71.4386]
   ]},
-
-  // RI-102 — N-S road through western Washington County / Kent County border
-  { name:'RI-102', vol:'moderate', adt:'~10,500 ADT', pts:[
-    [41.6300,-71.5970],[41.6130,-71.5990],[41.5960,-71.6010],[41.5800,-71.6020],
-    [41.5640,-71.6020],[41.5480,-71.6000],[41.5320,-71.5970],[41.5160,-71.5920]
+  // RI-78 — Westerly Bypass, traced from satellite
+  { name:'RI 78 (Westerly Bypass)', vol:'high', adt:'~22,000 ADT', pts:[
+    [41.3881,-71.8327],[41.3830,-71.8224],[41.3778,-71.8104],[41.3732,-71.7967],
+    [41.3706,-71.7812],[41.3696,-71.7658]
   ]},
-
-  // RI-78 / Westerly Bypass — limited access road bypassing Westerly center
-  { name:'RI-78 (Westerly Bypass)', vol:'high', adt:'~22,000 ADT', pts:[
-    [41.3490,-71.7520],[41.3510,-71.7700],[41.3530,-71.7880],[41.3550,-71.8060],
-    [41.3570,-71.8230],[41.3590,-71.8390]
-  ]},
-
-  // US-1A — coastal route through Narragansett (Ocean Road / Kingstown Road)
+  // US-1A — Ocean Rd coastal route through Narragansett
   { name:'US-1A (Ocean Rd)', vol:'light', adt:'~7,500 ADT', pts:[
-    [41.5050,-71.5200],[41.4900,-71.5060],[41.4750,-71.4910],[41.4600,-71.4780],
-    [41.4450,-71.4680],[41.4300,-71.4620],[41.4150,-71.4600],[41.4000,-71.4620],
-    [41.3870,-71.4680],[41.3750,-71.4770]
+    [41.4541,-71.4887],[41.4412,-71.4935],[41.4309,-71.5011],[41.4200,-71.4780],
+    [41.4100,-71.4600],[41.3980,-71.4520],[41.3870,-71.4460],[41.3750,-71.4440]
   ]},
-
-  // RI-138A — short connector from RI-138 to URI campus / Peacedale
-  { name:'RI-138A (URI / Kingston)', vol:'light', adt:'~9,000 ADT', pts:[
-    [41.4780,-71.5300],[41.4780,-71.5100],[41.4790,-71.4900],[41.4810,-71.4700]
+  // RI-1A — along Narragansett Bay through Wickford / North Kingstown
+  { name:'RI 1A (Wickford)', vol:'light', adt:'~8,500 ADT', pts:[
+    [41.5870,-71.4519],[41.5720,-71.4465],[41.5580,-71.4420],[41.5430,-71.4390],
+    [41.5290,-71.4380],[41.5160,-71.4390]
   ]},
-
-  // RI-112 — Hope Valley Road, N-S through Hopkinton and Richmond
-  { name:'RI-112 (Hope Valley Rd)', vol:'low', adt:'~3,500 ADT', pts:[
-    [41.5320,-71.7150],[41.5160,-71.7120],[41.5000,-71.7090],[41.4840,-71.7060],
-    [41.4680,-71.7030],[41.4520,-71.7000],[41.4360,-71.6970]
+  // RI-112 — Hope Valley Rd (N-S through Hopkinton/Richmond)
+  { name:'RI 112 (Hope Valley Rd)', vol:'low', adt:'~3,500 ADT', pts:[
+    [41.5000,-71.7100],[41.4850,-71.7050],[41.4700,-71.7000],[41.4550,-71.6960],
+    [41.4400,-71.6920],[41.4250,-71.6890]
   ]},
-
-  // RI-91 — Nooseneck Hill Rd, connects RI-3 to I-95 area through Exeter/West Greenwich
-  { name:'RI-91 (Nooseneck Hill Rd)', vol:'low', adt:'~2,800 ADT', pts:[
-    [41.6400,-71.5600],[41.6250,-71.5760],[41.6100,-71.5920],[41.5950,-71.6070],
-    [41.5800,-71.6200],[41.5650,-71.6310],[41.5500,-71.6400]
+  // RI-102 — N-S through western Washington County
+  { name:'RI 102', vol:'moderate', adt:'~10,500 ADT', pts:[
+    [41.6200,-71.5970],[41.6050,-71.5990],[41.5900,-71.6010],[41.5750,-71.6010],
+    [41.5600,-71.5990],[41.5450,-71.5950],[41.5300,-71.5890]
   ]},
-
-  // RI-216 — runs E-W through Richmond
-  { name:'RI-216', vol:'low', adt:'~3,800 ADT', pts:[
-    [41.4850,-71.6500],[41.4850,-71.6200],[41.4850,-71.5900],[41.4840,-71.5600],
-    [41.4830,-71.5300]
+  // RI-216 — Richmond E-W connector
+  { name:'RI 216', vol:'low', adt:'~3,800 ADT', pts:[
+    [41.4900,-71.6700],[41.4890,-71.6400],[41.4880,-71.6100],[41.4870,-71.5800],
+    [41.4860,-71.5500]
   ]},
-
-  // RI-165 / Ten Rod Rd — E-W through Exeter and Voluntown CT area
-  { name:'RI-165 (Ten Rod Rd)', vol:'low', adt:'~3,200 ADT', pts:[
-    [41.5800,-71.8000],[41.5800,-71.7700],[41.5800,-71.7400],[41.5800,-71.7100],
-    [41.5800,-71.6800],[41.5800,-71.6500],[41.5800,-71.6200],[41.5800,-71.5900],
-    [41.5800,-71.5600]
+  // RI-165 / Ten Rod Rd — E-W through Exeter
+  { name:'RI 165 (Ten Rod Rd)', vol:'low', adt:'~3,200 ADT', pts:[
+    [41.5800,-71.8000],[41.5800,-71.7600],[41.5800,-71.7200],[41.5800,-71.6800],
+    [41.5800,-71.6400],[41.5800,-71.6000],[41.5800,-71.5600]
   ]},
-
-  // RI-1A North Kingstown — through Wickford village along the bay
-  { name:'RI-1A (Wickford / N. Kingstown)', vol:'light', adt:'~8,500 ADT', pts:[
-    [41.6280,-71.5050],[41.6130,-71.4940],[41.5980,-71.4840],[41.5830,-71.4750],
-    [41.5680,-71.4680],[41.5530,-71.4630]
-  ]},
-
-  // Ministerial Rd — South Kingstown connector
-  { name:'Ministerial Rd', vol:'low', adt:'~2,200 ADT', pts:[
-    [41.5080,-71.5340],[41.4980,-71.5470],[41.4880,-71.5600]
+  // RI-91 / Nooseneck Hill Rd — diagonal NW through Exeter
+  { name:'RI 91 (Nooseneck Hill)', vol:'low', adt:'~2,800 ADT', pts:[
+    [41.6350,-71.5600],[41.6200,-71.5720],[41.6050,-71.5850],[41.5900,-71.5970],
+    [41.5750,-71.6080],[41.5600,-71.6180]
   ]}
 ];
 
@@ -222,7 +184,6 @@ roads.forEach(function(r) {
 });
 trafficLayer.addTo(map);
 
-// ── TOGGLES ──
 document.getElementById('tog-labels').addEventListener('change', function(e) {
   e.target.checked ? labelLayer.addTo(map) : map.removeLayer(labelLayer);
 });
@@ -230,13 +191,11 @@ document.getElementById('tog-traffic').addEventListener('change', function(e) {
   e.target.checked ? trafficLayer.addTo(map) : map.removeLayer(trafficLayer);
 });
 
-// ── PINS ──
 var pinMode = false, selColor = '#e74c3c', pins = [], pinId = 1;
 document.querySelectorAll('.color-swatch').forEach(function(s) {
   s.addEventListener('click', function() {
     document.querySelectorAll('.color-swatch').forEach(function(x) { x.classList.remove('active'); });
-    s.classList.add('active');
-    selColor = s.dataset.color;
+    s.classList.add('active'); selColor = s.dataset.color;
   });
 });
 var pinBtn = document.getElementById('pin-mode-btn');
@@ -250,55 +209,43 @@ pinBtn.addEventListener('click', function() {
 map.on('click', function(e) { if (!pinMode) return; dropPin(e.latlng, selColor); });
 
 function pinIcon(color) {
-  return L.divIcon({
-    className: '',
-    html: '<svg width="26" height="36" viewBox="0 0 26 36" xmlns="http://www.w3.org/2000/svg">' +
-          '<path d="M13 0C5.82 0 0 5.82 0 13c0 9 13 23 13 23S26 22 26 13C26 5.82 20.18 0 13 0z" fill="' + color + '" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>' +
-          '<circle cx="13" cy="13" r="4.5" fill="rgba(255,255,255,0.4)"/></svg>',
-    iconSize: [26, 36], iconAnchor: [13, 36], popupAnchor: [0, -36]
+  return L.divIcon({ className:'',
+    html:'<svg width="26" height="36" viewBox="0 0 26 36"><path d="M13 0C5.82 0 0 5.82 0 13c0 9 13 23 13 23S26 22 26 13C26 5.82 20.18 0 13 0z" fill="'+color+'" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/><circle cx="13" cy="13" r="4.5" fill="rgba(255,255,255,0.4)"/></svg>',
+    iconSize:[26,36], iconAnchor:[13,36], popupAnchor:[0,-36]
   });
 }
 function pinPopup(id, label, latlng, color) {
-  return '<div class="pin-title" style="border-left-color:' + color + '">' + label + '</div>' +
-         '<div class="pin-note">' + latlng.lat.toFixed(5) + ', ' + latlng.lng.toFixed(5) + '</div>' +
-         '<div class="pin-actions">' +
-         '<button onclick="renamePin(' + id + ')">Rename</button>' +
-         '<button class="del" onclick="removePin(' + id + ')">Delete</button></div>';
+  return '<div class="pin-title" style="border-left-color:'+color+'">'+label+'</div>' +
+    '<div class="pin-note">'+latlng.lat.toFixed(5)+', '+latlng.lng.toFixed(5)+'</div>' +
+    '<div class="pin-actions"><button onclick="renamePin('+id+')">Rename</button>' +
+    '<button class="del" onclick="removePin('+id+')">Delete</button></div>';
 }
 function dropPin(latlng, color) {
-  var id = pinId++;
-  var label = 'Pin ' + id;
-  var m = L.marker(latlng, { icon: pinIcon(color), draggable: true, zIndexOffset: 600 });
-  m.bindPopup(pinPopup(id, label, latlng, color), { maxWidth: 230 });
-  m.on('dragend', function() {
-    var ll = this.getLatLng();
-    var pin = pins.find(function(p) { return p.id === id; });
-    if (pin) this.setPopupContent(pinPopup(id, pin.label, ll, color));
-  });
+  var id = pinId++, label = 'Pin ' + id;
+  var m = L.marker(latlng, { icon:pinIcon(color), draggable:true, zIndexOffset:600 });
+  m.bindPopup(pinPopup(id, label, latlng, color), { maxWidth:230 });
+  m.on('dragend', function() { var ll=this.getLatLng(); var p=pins.find(function(p){return p.id===id;}); if(p) this.setPopupContent(pinPopup(id,p.label,ll,color)); });
   m.addTo(map).openPopup();
-  pins.push({ id: id, marker: m, color: color, label: label });
+  pins.push({ id:id, marker:m, color:color, label:label });
 }
 window.renamePin = function(id) {
-  var pin = pins.find(function(p) { return p.id === id; }); if (!pin) return;
-  var n = prompt('Rename pin:', pin.label); if (!n) return;
-  pin.label = n;
-  pin.marker.setPopupContent(pinPopup(id, n, pin.marker.getLatLng(), pin.color));
-  pin.marker.openPopup();
+  var p=pins.find(function(p){return p.id===id;}); if(!p) return;
+  var n=prompt('Rename pin:',p.label); if(!n) return;
+  p.label=n; p.marker.setPopupContent(pinPopup(id,n,p.marker.getLatLng(),p.color)); p.marker.openPopup();
 };
 window.removePin = function(id) {
-  var i = pins.findIndex(function(p) { return p.id === id; }); if (i === -1) return;
-  map.removeLayer(pins[i].marker); pins.splice(i, 1); showToast('Pin removed');
+  var i=pins.findIndex(function(p){return p.id===id;}); if(i===-1) return;
+  map.removeLayer(pins[i].marker); pins.splice(i,1); showToast('Pin removed');
 };
 document.getElementById('clear-pins-btn').addEventListener('click', function() {
-  if (!pins.length) { showToast('No pins to clear'); return; }
-  pins.forEach(function(p) { map.removeLayer(p.marker); }); pins = []; showToast('All pins cleared');
+  if(!pins.length){showToast('No pins to clear');return;}
+  pins.forEach(function(p){map.removeLayer(p.marker);}); pins=[]; showToast('All pins cleared');
 });
-
 var toastT;
 function showToast(msg) {
-  var el = document.getElementById('toast');
-  el.textContent = msg; el.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(function() { el.classList.remove('show'); }, 2500);
+  var el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(function(){el.classList.remove('show');},2500);
 }
 </script>
 </body>
